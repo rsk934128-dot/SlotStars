@@ -1,7 +1,7 @@
-
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { getRecommendedGames } from '@/actions/recommend-games';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -25,7 +25,7 @@ function SubmitButton() {
 }
 
 export function GameRecommender() {
-  const [state, formAction] = useFormState(getRecommendedGames, initialState as any);
+  const [state, formAction] = useActionState(getRecommendedGames, initialState as any);
 
   return (
     <Card className="bg-card/50 h-full">
