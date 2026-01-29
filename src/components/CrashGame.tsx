@@ -239,18 +239,19 @@ export function CrashGame({ game }: { game: Game }) {
       </div>
       <Card 
         className={cn(
-          "relative w-full h-80 mb-8 bg-black/50 overflow-hidden border-2 border-border transition-all",
+          "relative w-full h-80 mb-8 bg-gradient-to-b from-background to-secondary/40 overflow-hidden border-2 border-border transition-all",
           { "animate-screen-shake": gameState === 'CRASHED' }
         )}
-        style={{
-          backgroundImage: `
-            linear-gradient(hsl(var(--primary) / 0.1) 1px, transparent 1px),
-            linear-gradient(to right, hsl(var(--primary) / 0.1) 1px, transparent 1px)
-          `,
-          backgroundSize: '2rem 2rem',
-          animation: gameState === 'FLYING' ? 'pan-grid 10s linear infinite' : 'none',
-        }}
       >
+        <div className="absolute inset-0 pointer-events-none">
+            {/* Stars */}
+            <div className="absolute w-1 h-1 bg-white/80 rounded-full top-[10%] left-[15%] animate-pulse" style={{animationDelay: '0.1s'}} />
+            <div className="absolute w-px h-px bg-white/60 rounded-full top-[20%] left-[80%] animate-pulse" style={{animationDelay: '0.3s'}} />
+            <div className="absolute w-1 h-1 bg-white/80 rounded-full top-[40%] left-[40%] animate-pulse" style={{animationDelay: '0.5s'}} />
+            <div className="absolute w-px h-px bg-white/60 rounded-full top-[65%] left-[10%] animate-pulse" style={{animationDelay: '0.7s'}} />
+            <div className="absolute w-1 h-1 bg-white/80 rounded-full top-[75%] left-[90%] animate-pulse" style={{animationDelay: '0.9s'}} />
+            <div className="absolute w-px h-px bg-white/60 rounded-full top-[90%] left-[50%] animate-pulse" style={{animationDelay: '1.1s'}} />
+        </div>
         <CardContent className="p-4 h-full flex items-center justify-center">
             {getDisplayMessage()}
           
@@ -317,10 +318,6 @@ export function CrashGame({ game }: { game: Game }) {
         </div>
       </div>
       <style jsx>{`
-        @keyframes pan-grid {
-          0% { background-position: 0% 0%; }
-          100% { background-position: 100% 100%; }
-        }
         @keyframes screen-shake {
           0%, 100% { transform: translateX(0); }
           20%, 60% { transform: translateX(-5px); }
