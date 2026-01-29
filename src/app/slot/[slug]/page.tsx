@@ -1,6 +1,7 @@
 
 import { games } from '@/lib/data';
 import { SlotMachine } from '@/components/SlotMachine';
+import { CrashGame } from '@/components/CrashGame';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -30,9 +31,13 @@ export default function SlotPage({ params }: { params: { slug: string } }) {
         </Button>
       </div>
       <h1 className="text-4xl font-bold font-headline text-center mb-2">{game.name}</h1>
-      <p className="text-muted-foreground text-center mb-8">Good luck, have fun!</p>
+      <p className="text-muted-foreground text-center mb-8">
+        {game.slug === 'aviator-crash' ? 'Cash out before the crash!' : 'Good luck, have fun!'}
+      </p>
       
-      <SlotMachine game={game} />
+      {game.slug === 'aviator-crash' ? <CrashGame game={game} /> : <SlotMachine game={game} />}
     </div>
   );
 }
+
+    

@@ -111,7 +111,7 @@
     {
       "id": "game-19",
       "description": "An aztec themed slot game",
-      "imageUrl": "https://picsum.photos/seed/game-19/300/400",
+      "imageUrl": "https://images.unsplash.com/photo-1618862325980-8a1ab55f2d01?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhendlYyUyMGdvbGR8ZW58MHx8fHwxNzY5Njc5MzkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "aztec gold"
     },
     {
@@ -119,6 +119,12 @@
       "description": "A neon city themed slot game",
       "imageUrl": "https://images.unsplash.com/photo-1561344640-2453889cde5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxuZW9uJTIwY2l0eXxlbnwwfHx8fDE3Njk2MjY1NTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "neon city"
+    },
+    {
+      "id": "game-21",
+      "description": "An aviator crash game",
+      "imageUrl": "https://images.unsplash.com/photo-1432888435232-c516394141b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhaXJwbGFuZXxlbnwwfHx8fDE3Mjk3ODg5NzZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "airplane flying"
     }
   ]
 }

@@ -44,6 +44,7 @@ const gameNamesAndSymbols = [
   { name: "Ocean's Treasure", symbols: gameThemes.ocean },
   { name: "Aztec Riches", symbols: gameThemes.aztec },
   { name: "Neon City Nights", symbols: gameThemes.neon },
+  { name: "Aviator Crash", symbols: ['✈️', '📈', '💥', '💰', '💸'] },
 ];
 
 
@@ -69,3 +70,5 @@ export const players: Player[] = [
   { id: '4', name: 'SpinMaster', avatar: 'https://picsum.photos/seed/p4/40/40', score: 850230 },
   { id: '5', name: 'LadyLuck', avatar: 'https://picsum.photos/seed/p5/40/40', score: 760110 },
 ];
+
+    

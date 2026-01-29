@@ -1,0 +1,169 @@
+
+'use client';
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Button } from '@/components/ui/button';
+import { Coins, Plane, Zap } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
+import type { Game } from '@/lib/types';
+import { Card, CardContent } from '@/components/ui/card';
+
+type GameState = 'WAITING' | 'FLYING' | 'CRASHED' | 'CASHED_OUT';
+
+export function CrashGame({ game }: { game: Game }) {
+  const [balance, setBalance] = useState(5000);
+  const [betAmount, setBetAmount] = useState(100);
+  const [gameState, setGameState] = useState<GameState>('WAITING');
+  const [multiplier, setMultiplier] = useState(1.0);
+  const [crashPoint, setCrashPoint] = useState(1.0);
+  
+  const { toast } = useToast();
+  const animationFrameId = useRef<number>();
+
+  const startRound = useCallback(() => {
+    setGameState('FLYING');
+    setMultiplier(1.0);
+
+    // Plane will crash at a random multiplier between 1.01x and 10x
+    const randomCrashPoint = Math.random() * 9 + 1.01;
+    setCrashPoint(randomCrashPoint);
+    
+    const startTime = Date.now();
+
+    const animate = () => {
+      const elapsedTime = (Date.now() - startTime) / 1000; // in seconds
+      const currentMultiplier = Math.pow(1.05, elapsedTime).toFixed(2);
+      const newMultiplier = parseFloat(currentMultiplier);
+      
+      if (newMultiplier >= randomCrashPoint) {
+        setMultiplier(randomCrashPoint);
+        setGameState('CRASHED');
+        if (animationFrameId.current) {
+          cancelAnimationFrame(animationFrameId.current);
+        }
+      } else {
+        setMultiplier(newMultiplier);
+        animationFrameId.current = requestAnimationFrame(animate);
+      }
+    };
+
+    animationFrameId.current = requestAnimationFrame(animate);
+  }, []);
+  
+  const handleBet = () => {
+    if (balance < betAmount) {
+      toast({ title: "Not enough coins!", description: "Lower your bet or earn more coins.", variant: 'destructive'});
+      return;
+    }
+    setBalance(prev => prev - betAmount);
+    startRound();
+  };
+
+  const handleCashOut = () => {
+    if (gameState !== 'FLYING') return;
+
+    const winAmount = betAmount * multiplier;
+    setBalance(prev => prev + winAmount);
+    setGameState('CASHED_OUT');
+    toast({
+      title: 'Cashed Out!',
+      description: `You won ${winAmount.toLocaleString()} coins at ${multiplier.toFixed(2)}x!`,
+      className: 'bg-primary text-primary-foreground border-accent',
+    });
+    if (animationFrameId.current) {
+      cancelAnimationFrame(animationFrameId.current);
+    }
+  };
+  
+  // Cleanup animation frame on component unmount
+  useEffect(() => {
+    return () => {
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+      }
+    };
+  }, []);
+  
+  const isPlaying = gameState === 'FLYING' || gameState === 'CASHED_OUT';
+
+  return (
+    <div className="max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10">
+      <Card className="relative w-full h-80 mb-8 bg-black/20 overflow-hidden border-2 border-border">
+        <CardContent className="p-4 h-full flex items-center justify-center">
+          {gameState !== 'FLYING' && gameState !== 'CASHED_OUT' && (
+            <div className="text-center">
+              {gameState === 'CRASHED' && (
+                <>
+                  <p className="text-5xl md:text-7xl font-bold text-destructive animate-pulse">
+                    CRASHED @ {crashPoint.toFixed(2)}x
+                  </p>
+                  <p className="text-muted-foreground mt-2">Better luck next time!</p>
+                </>
+              )}
+               {gameState === 'WAITING' && (
+                <>
+                  <p className="text-2xl text-muted-foreground">Place your bet to start</p>
+                </>
+              )}
+            </div>
+          )}
+
+          {(gameState === 'FLYING' || gameState === 'CASHED_OUT') && (
+            <div className="absolute w-full h-full">
+              <Plane
+                className="absolute text-white transition-all duration-200 ease-linear"
+                style={{
+                  left: `${Math.min(((multiplier - 1) / (crashPoint -1)) * 90, 90)}%`,
+                  bottom: `${Math.min(((multiplier - 1) / (crashPoint-1)) * 80, 80)}%`,
+                  transform: 'rotate(-45deg)',
+                  width: '50px',
+                  height: '50px'
+                }}
+              />
+               <p className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-bold text-white/80">
+                {multiplier.toFixed(2)}x
+               </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+      
+      <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 p-2 bg-muted rounded-full w-full md:w-auto">
+          <Button size="sm" onClick={() => setBetAmount(p => Math.max(50, p - 50))} disabled={isPlaying}>-</Button>
+          <div className="text-lg font-bold w-full text-center">Bet: {betAmount}</div>
+          <Button size="sm" onClick={() => setBetAmount(p => Math.min(1000, p + 50))} disabled={isPlaying}>+</Button>
+        </div>
+
+        {gameState === 'FLYING' ? (
+          <Button
+            size="lg"
+            className="w-full md:w-auto text-2xl font-bold py-8 bg-green-600 hover:bg-green-700"
+            onClick={handleCashOut}
+          >
+            Cash Out @ {multiplier.toFixed(2)}x
+          </Button>
+        ) : (
+          <Button
+            size="lg"
+            className="w-full md:w-auto text-2xl font-bold py-8 bg-accent hover:bg-accent/90"
+            onClick={handleBet}
+            disabled={isPlaying}
+          >
+            {gameState === 'WAITING' ? 'BET' : 'PLAY AGAIN'}
+            <Zap className="ml-2 h-6 w-6" />
+          </Button>
+        )}
+
+
+        <div className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-lg w-full md:w-auto justify-center">
+          <Coins className="h-6 w-6 text-coin" />
+          <span className="font-bold">{balance.toLocaleString()}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+    
