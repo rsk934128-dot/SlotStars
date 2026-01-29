@@ -76,7 +76,6 @@ export function CrashGame({ game }: { game: Game }) {
     }
   };
   
-  // Cleanup animation frame on component unmount
   useEffect(() => {
     return () => {
       if (animationFrameId.current) {
@@ -86,13 +85,28 @@ export function CrashGame({ game }: { game: Game }) {
   }, []);
   
   const isPlaying = gameState === 'FLYING' || gameState === 'CASHED_OUT';
+  const planeRotation = -45 + Math.min((multiplier - 1) * 2, 15);
+  const planeScale = 1 + Math.min((multiplier - 1) / 20, 0.5);
 
   return (
     <div className="max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10">
-      <Card className="relative w-full h-80 mb-8 bg-black/20 overflow-hidden border-2 border-border">
+      <Card 
+        className={cn(
+          "relative w-full h-80 mb-8 bg-black/50 overflow-hidden border-2 border-border transition-all",
+          { "animate-screen-shake": gameState === 'CRASHED' }
+        )}
+        style={{
+          backgroundImage: `
+            linear-gradient(hsl(var(--primary) / 0.1) 1px, transparent 1px),
+            linear-gradient(to right, hsl(var(--primary) / 0.1) 1px, transparent 1px)
+          `,
+          backgroundSize: '2rem 2rem',
+          animation: gameState === 'FLYING' ? 'pan-grid 10s linear infinite' : 'none',
+        }}
+      >
         <CardContent className="p-4 h-full flex items-center justify-center">
           {gameState !== 'FLYING' && gameState !== 'CASHED_OUT' && (
-            <div className="text-center">
+            <div className="text-center z-10">
               {gameState === 'CRASHED' && (
                 <>
                   <p className="text-5xl md:text-7xl font-bold text-destructive animate-pulse">
@@ -112,16 +126,24 @@ export function CrashGame({ game }: { game: Game }) {
           {(gameState === 'FLYING' || gameState === 'CASHED_OUT') && (
             <div className="absolute w-full h-full">
               <Plane
-                className="absolute text-white transition-all duration-200 ease-linear"
+                className="absolute text-white transition-all duration-100 ease-linear"
                 style={{
                   left: `${Math.min(((multiplier - 1) / (crashPoint -1)) * 90, 90)}%`,
-                  bottom: `${Math.min(((multiplier - 1) / (crashPoint-1)) * 80, 80)}%`,
-                  transform: 'rotate(-45deg)',
+                  bottom: `${Math.pow(Math.min((multiplier - 1) / (crashPoint - 1), 1), 1.5) * 80}%`,
+                  transform: `rotate(${planeRotation}deg) scale(${planeScale})`,
                   width: '50px',
-                  height: '50px'
+                  height: '50px',
+                  filter: 'drop-shadow(0 0 5px white)'
                 }}
               />
-               <p className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-bold text-white/80">
+               <p 
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-bold text-white transition-all"
+                style={{
+                  transform: `translate(-50%, -50%) scale(${1 + (multiplier - 1) / 40})`,
+                  filter: 'drop-shadow(0 0 15px hsl(var(--primary)))',
+                  color: gameState === 'CASHED_OUT' ? 'hsl(var(--primary))' : 'white',
+                }}
+               >
                 {multiplier.toFixed(2)}x
                </p>
             </div>
@@ -139,7 +161,7 @@ export function CrashGame({ game }: { game: Game }) {
         {gameState === 'FLYING' ? (
           <Button
             size="lg"
-            className="w-full md:w-auto text-2xl font-bold py-8 bg-green-600 hover:bg-green-700"
+            className="w-full md:w-auto text-2xl font-bold py-8 bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/20 animate-pulse"
             onClick={handleCashOut}
           >
             Cash Out @ {multiplier.toFixed(2)}x
@@ -147,7 +169,7 @@ export function CrashGame({ game }: { game: Game }) {
         ) : (
           <Button
             size="lg"
-            className="w-full md:w-auto text-2xl font-bold py-8 bg-accent hover:bg-accent/90"
+            className="w-full md:w-auto text-2xl font-bold py-8 bg-accent hover:bg-accent/90 shadow-lg shadow-primary/20"
             onClick={handleBet}
             disabled={isPlaying}
           >
@@ -156,14 +178,25 @@ export function CrashGame({ game }: { game: Game }) {
           </Button>
         )}
 
-
         <div className="flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-lg w-full md:w-auto justify-center">
           <Coins className="h-6 w-6 text-coin" />
           <span className="font-bold">{balance.toLocaleString()}</span>
         </div>
       </div>
+      <style jsx>{`
+        @keyframes pan-grid {
+          0% { background-position: 0% 0%; }
+          100% { background-position: 100% 100%; }
+        }
+        @keyframes screen-shake {
+          0%, 100% { transform: translateX(0); }
+          20%, 60% { transform: translateX(-5px); }
+          40%, 80% { transform: translateX(5px); }
+        }
+        .animate-screen-shake {
+          animation: screen-shake 0.3s ease-in-out;
+        }
+      `}</style>
     </div>
   );
 }
-
-    
