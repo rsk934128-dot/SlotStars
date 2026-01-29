@@ -2,6 +2,19 @@
 
 SlotStars is a feature-rich, monetization-ready gaming application built with a modern tech stack. It's designed for entertainment, using a virtual currency ("Coins") and is fully compliant with Google Play policies for play-money games. This app is ready for immediate launch and monetization upon integrating Google Play Billing.
 
+## In-Game Visuals
+
+A glimpse into the vibrant and engaging world of SlotStars.
+
+| Aviator Crash Game | Themed Slot Games |
+| :---: | :---: |
+| <img src="https://images.unsplash.com/photo-1432888435232-c516394141b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhaXJwbGFuZXxlbnwwfHx8fDE3Mjk3ODg5NzZ8MA&ixlib=rb-4.1.0&q=80&w=400" alt="Aviator Crash Game" width="400"/> | <img src="https://images.unsplash.com/photo-1604028297236-42130c7dcc3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbG90JTIwbWFjaGluZXxlbnwwfHx8fDE3Njk2MTY2NjJ8MA&ixlib=rb-4.1.0&q=80&w=400" alt="Lucky Spin 777" width="400"/> |
+
+| Jungle Adventure | Egyptian Treasure |
+| :---: | :---: |
+| <img src="https://images.unsplash.com/photo-1728108608092-693372974290?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxqdW5nbGUlMjBhZHZlbnR1cmV8ZW58MHx8fHwxNzY5NjAxNzgzfDA&ixlib=rb-4.1.0&q=80&w=400" alt="Jungle Adventure" width="400"/> | <img src="https://images.unsplash.com/photo-1550382458-b69e98440a09?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZWd5cHRpYW4lMjB0cmVhc3VyZXxlbnwwfHx8fDE3Njk2NzkzOTB8MA&ixlib=rb-4.1.0&q=80&w=400" alt="Egyptian Treasure" width="400"/> |
+
+
 ## Value Proposition
 
 - **Fully Legal & Play Store-Compliant:** Built from the ground up as a play-money game, avoiding all real-money gambling risks.
