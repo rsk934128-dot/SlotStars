@@ -71,6 +71,54 @@
       "description": "A magical candy themed slot game",
       "imageUrl": "https://images.unsplash.com/photo-1693665429986-82e7dab2636b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzd2VldCUyMGNhbmR5fGVufDB8fHx8MTc2OTY3OTM5MHww&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "sweet candy"
+    },
+    {
+      "id": "game-13",
+      "description": "A viking themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1603912148483-349079998822?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHx2aWtpbmclMjBzaGlwfGVufDB8fHx8MTc5NzE5NDc3N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "viking ship"
+    },
+    {
+      "id": "game-14",
+      "description": "A space themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1537953773345-d172ccfa13c0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxzcGFjZXNoaXB8ZW58MHx8fHwxNzk3MTk0ODA0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "spaceship"
+    },
+    {
+      "id": "game-15",
+      "description": "A dragon themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1621590511675-b3846b7a95b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkcmFnb24lMjB0cmVhc3VyZXxlbnwwfHx8fDE3OTcxOTQ4MTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "dragon treasure"
+    },
+    {
+      "id": "game-16",
+      "description": "A wild west themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1549927681-18d86f1f3f6e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx3aWxkJTIwd2VzdHxlbnwwfHx8fDE3OTcxOTQ4Mjd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "wild west"
+    },
+    {
+      "id": "game-17",
+      "description": "A mystic forest themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1448375240586-882707db888b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxteXN0aWMlMjBmb3Jlc3R8ZW58MHx8fHwxNzk3MTk0ODQwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mystic forest"
+    },
+    {
+      "id": "game-18",
+      "description": "An underwater themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1614643714573-2dcec78775a4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx1bmRlcndhdGVyJTIwdHJlYXN1cmV8ZW58MHx8fHwxNzk3MTk0ODUxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "underwater treasure"
+    },
+    {
+      "id": "game-19",
+      "description": "An aztec themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1579271223449-882e37c1baf3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhendlYyUyMGdvbGR8ZW58MHx8fHwxNzk3MTk0ODYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "aztec gold"
+    },
+    {
+      "id": "game-20",
+      "description": "A neon city themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1517994112540-009c47743263?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxuZW9uJTIwY2l0eXxlbnwwfHx8fDE3OTcxOTQ4NzJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "neon city"
     }
   ]
 }

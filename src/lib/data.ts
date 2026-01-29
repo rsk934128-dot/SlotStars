@@ -18,6 +18,14 @@ const gameNames = [
   "Fortune Coins",
   "Pirate Queen's Gold",
   "Sweet Magic",
+  "Viking's Fury",
+  "Space Odyssey",
+  "Dragon's Hoard",
+  "Wild West Gold",
+  "Mystic Forest",
+  "Ocean's Treasure",
+  "Aztec Riches",
+  "Neon City Nights",
 ];
 
 export const games: Game[] = PlaceHolderImages
