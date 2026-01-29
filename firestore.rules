@@ -1,0 +1,126 @@
+/**
+ * @title Firebase Security Rules for SlotStars
+ * @version 1.0
+ *
+ * @description
+ * This ruleset provides the authorization logic for the SlotStars application's
+ * Firestore database.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model. All user-specific data is
+ * located within a document path that includes the user's unique ID (UID). This
+ * ensures that, by default, users can only ever access their own information.
+ * It is a highly secure and performant approach that avoids complex queries
+ * or joins within the rules themselves.
+ *
+ * Data Structure:
+ * The data is organized under a single top-level collection:
+ * - /user_accounts/{userId}: Contains the private account information for a single user.
+ *
+ * Key Security Decisions:
+ * - Default Deny: All paths and operations are denied by default. Access must be
+ *   explicitly granted.
+ * - User Privacy: It is impossible for one user to read, write, or even know about
+ *   the existence of another user's data.
+ * - No User Listing: The top-level `user_accounts` collection cannot be queried or
+ *   listed by any client, preventing enumeration of all application users.
+ * - Path-Based Security: All security decisions are made using the document path
+ *   and the user's authentication token (`request.auth.uid`), which is the most
+ *   performant and secure method.
+ *
+ * Denormalization for Authorization:
+ * This ruleset relies entirely on path-based ownership (`/user_accounts/{userId}`),
+ * which is the most direct form of denormalization for authorization. The user's
+ * UID is part of the path, making ownership checks instantaneous without needing
+ * to read the document's contents.
+ *
+ * Structural Segregation:
+ * Not applicable in this simple model, as there is no public or shared data.
+ * All data is private to the user.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------
+    // ---   Helper Functions  ---
+    // ---------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user's UID matches the userId from the document path.
+     * This is the primary function for enforcing document ownership.
+     */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /**
+     * Combines an ownership check with an existence check.
+     * Crucial for state-changing operations (update, delete) to prevent writes
+     * to non-existent documents.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- Authorization-Critical Data Validation Functions ---
+
+    /**
+     * On create, validates that the document's internal 'id' field matches
+     * the user's auth UID, linking the document to its owner from the start.
+     */
+    function hasValidOwnerIdOnCreate(userId) {
+      return request.resource.data.id == userId;
+    }
+
+    /**
+     * On update, ensures the internal 'id' field cannot be changed,
+     * preventing the document's ownership from ever being transferred.
+     * This allows partial updates without requiring the client to resend the id.
+     */
+    function isOwnerIdImmutable() {
+      return request.resource.data.id == resource.data.id;
+    }
+
+
+    // ---------------------------
+    // --- Collection: user_accounts
+    // ---------------------------
+
+    /**
+     * @description
+     *   Rules for a user's own account document.
+     *   - A user can create, read, update, and delete their own account document.
+     *   - No user can access another user's account document.
+     *   - Listing all user accounts is explicitly forbidden to protect user privacy.
+     *
+     * @path /user_accounts/{userId}
+     *
+     * @allow (create) An authenticated user 'user_abc' can create their own document at /user_accounts/user_abc.
+     * @allow (get) An authenticated user 'user_abc' can read their own document at /user_accounts/user_abc.
+     * @deny (get) An authenticated user 'user_xyz' CANNOT read the document at /user_accounts/user_abc.
+     * @deny (list) No user, authenticated or not, can list the /user_accounts collection.
+     *
+     * @principle Restricts access to a user's own data tree using path-based ownership.
+     * @principle Validates relational integrity on create and update to lock in ownership.
+     */
+    match /user_accounts/{userId} {
+      // READ: A user can only get their own document. Listing is disallowed for security.
+      allow get: if isOwner(userId);
+      allow list: if false;
+
+      // WRITE: A user can create their own document and perform any writes on it thereafter.
+      allow create: if isOwner(userId) && hasValidOwnerIdOnCreate(userId);
+      allow update: if isExistingOwner(userId) && isOwnerIdImmutable();
+      allow delete: if isExistingOwner(userId);
+    }
+
+  }
+}
