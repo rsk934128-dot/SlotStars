@@ -1,44 +1,52 @@
 
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Coins, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import type { Game } from '@/lib/types';
 
-const symbols = ['💎', '⭐', '👑', '🍒', '🔔'];
-const symbolColors: { [key: string]: string } = {
-  '💎': 'text-cyan-400',
-  '⭐': 'text-yellow-300',
-  '👑': 'text-amber-400',
-  '🍒': 'text-red-500',
-  '🔔': 'text-orange-400',
-};
+export function SlotMachine({ game }: { game: Game }) {
+  const { symbols } = game;
+  
+  const tailwindColors = [
+    'text-chart-1',
+    'text-chart-2',
+    'text-chart-3',
+    'text-chart-4',
+    'text-chart-5',
+  ];
 
-const Reel = ({ finalSymbol, spinning }: { finalSymbol: string, spinning: boolean }) => (
-  <div className="h-48 md:h-64 overflow-hidden bg-black/20 rounded-lg relative flex items-center justify-center text-6xl md:text-8xl border-2 border-transparent group-data-[win=true]:border-primary transition-all">
-    <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/50" />
-    <div
-      className={cn(
-        'absolute transition-all duration-500',
-        spinning ? 'opacity-0 blur-sm' : 'opacity-100 blur-0'
+  const symbolColors = symbols.reduce((acc, symbol, index) => {
+      acc[symbol] = tailwindColors[index % tailwindColors.length];
+      return acc;
+  }, {} as { [key: string]: string });
+
+
+  const Reel = ({ finalSymbol, spinning }: { finalSymbol: string, spinning: boolean }) => (
+    <div className="h-48 md:h-64 overflow-hidden bg-black/20 rounded-lg relative flex items-center justify-center text-6xl md:text-8xl border-2 border-transparent group-data-[win=true]:border-primary transition-all">
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent to-black/50" />
+      <div
+        className={cn(
+          'absolute transition-all duration-500',
+          spinning ? 'opacity-0 blur-sm' : 'opacity-100 blur-0'
+        )}
+      >
+          <span className={cn(symbolColors[finalSymbol])}>{finalSymbol}</span>
+      </div>
+      {spinning && (
+          <div className="animate-spin-reel-fast">
+          {symbols.map((s, i) => (
+              <div key={i} className={`py-2 ${symbolColors[s]}`}>{s}</div>
+          ))}
+          </div>
       )}
-    >
-        <span className={cn(symbolColors[finalSymbol])}>{finalSymbol}</span>
     </div>
-    {spinning && (
-        <div className="animate-spin-reel-fast">
-        {symbols.map((s, i) => (
-            <div key={i} className={`py-2 ${symbolColors[s]}`}>{s}</div>
-        ))}
-        </div>
-    )}
-  </div>
-);
+  );
 
-export function SlotMachine() {
-  const [reels, setReels] = useState<string[]>(['💎', '⭐', '👑']);
+  const [reels, setReels] = useState<string[]>(() => [symbols[0], symbols[1], symbols[2]]);
   const [spinning, setSpinning] = useState(false);
   const [balance, setBalance] = useState(5000);
   const [betAmount, setBetAmount] = useState(100);
@@ -67,7 +75,7 @@ export function SlotMachine() {
 
       setSpinning(false);
     }, 2000);
-  }, [balance, betAmount, reels, toast]);
+  }, [balance, betAmount, reels, toast, symbols]);
 
   return (
     <div className="max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10" data-win={win}>

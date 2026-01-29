@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import type { Game } from '@/lib/types';
 
 export async function generateStaticParams() {
   return games.map((game) => ({
@@ -31,7 +32,7 @@ export default function SlotPage({ params }: { params: { slug: string } }) {
       <h1 className="text-4xl font-bold font-headline text-center mb-2">{game.name}</h1>
       <p className="text-muted-foreground text-center mb-8">Good luck, have fun!</p>
       
-      <SlotMachine />
+      <SlotMachine game={game} />
     </div>
   );
 }

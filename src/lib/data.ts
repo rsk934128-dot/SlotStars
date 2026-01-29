@@ -5,40 +5,60 @@ import { PlaceHolderImages } from './placeholder-images';
 // Helper to create slug from game name
 const toSlug = (name: string) => name.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
 
-const gameNames = [
-  "Lucky Spin 777",
-  "Super Ace Star",
-  "Crazy Hunter",
-  "Pharaoh Gems",
-  "Golden Empire Quest",
-  "Lucky Coming",
-  "Jungle Spin",
-  "Money Rush",
-  "Roma X Adventure",
-  "Fortune Coins",
-  "Pirate Queen's Gold",
-  "Sweet Magic",
-  "Viking's Fury",
-  "Space Odyssey",
-  "Dragon's Hoard",
-  "Wild West Gold",
-  "Mystic Forest",
-  "Ocean's Treasure",
-  "Aztec Riches",
-  "Neon City Nights",
+const gameThemes = {
+  classic: ['🍒', '🔔', '⭐', '💎', '7'],
+  egyptian: ['🏺', '🐍', '👁️', '🪲', '👑'],
+  jungle: ['🐒', '🌴', '🍌', '🦁', '🦜'],
+  money: ['💰', '💵', '🪙', '💲', '🤑'],
+  roman: ['🏛️', '🛡️', '⚔️', '🍇', '🔱'],
+  pirate: ['🏴‍☠️', '🦜', '🧭', '⚓', '💎'],
+  magic: ['🍬', '🍭', '🪄', '🧙', '✨'],
+  viking: ['🪓', '🛡️', '⛵', '👑', '🍺'],
+  space: ['🚀', '🪐', '👽', '☄️', '🌌'],
+  dragon: ['🐲', '🔥', '🥚', '🏰', '👑'],
+  wildwest: ['🤠', '🐴', '🌵', '💰', '🔫'],
+  mystic: ['🌳', '🍄', '🦋', '🌕', '✨'],
+  ocean: ['🐙', '🐠', '🦀', '🐬', '⚓'],
+  aztec: ['🗿', '☀️', '🌽', '🐆', '💎'],
+  neon: ['🎰', '🌃', '🍸', '💲', '♦️'],
+};
+
+const gameNamesAndSymbols = [
+  { name: "Lucky Spin 777", symbols: gameThemes.classic },
+  { name: "Super Ace Star", symbols: ['🃏', '♠️', '♥️', '♦️', '♣️'] },
+  { name: "Crazy Hunter", symbols: gameThemes.jungle },
+  { name: "Pharaoh Gems", symbols: gameThemes.egyptian },
+  { name: "Golden Empire Quest", symbols: gameThemes.aztec },
+  { name: "Lucky Coming", symbols: ['🍀', '🐞', '🪙', '🌈', '💎'] },
+  { name: "Jungle Spin", symbols: gameThemes.jungle },
+  { name: "Money Rush", symbols: gameThemes.money },
+  { name: "Roma X Adventure", symbols: gameThemes.roman },
+  { name: "Fortune Coins", symbols: gameThemes.money },
+  { name: "Pirate Queen's Gold", symbols: gameThemes.pirate },
+  { name: "Sweet Magic", symbols: gameThemes.magic },
+  { name: "Viking's Fury", symbols: gameThemes.viking },
+  { name: "Space Odyssey", symbols: gameThemes.space },
+  { name: "Dragon's Hoard", symbols: gameThemes.dragon },
+  { name: "Wild West Gold", symbols: gameThemes.wildwest },
+  { name: "Mystic Forest", symbols: gameThemes.mystic },
+  { name: "Ocean's Treasure", symbols: gameThemes.ocean },
+  { name: "Aztec Riches", symbols: gameThemes.aztec },
+  { name: "Neon City Nights", symbols: gameThemes.neon },
 ];
+
 
 export const games: Game[] = PlaceHolderImages
   .filter(p => p.id.startsWith('game-'))
   .map((placeholder) => {
     const gameIndex = parseInt(placeholder.id.replace('game-', ''), 10) - 1;
-    const gameName = gameNames[gameIndex] || `Game ${placeholder.id}`;
+    const gameInfo = gameNamesAndSymbols[gameIndex] || { name: `Game ${placeholder.id}`, symbols: gameThemes.classic };
     return {
       id: placeholder.id,
-      name: gameName,
-      slug: toSlug(gameName),
+      name: gameInfo.name,
+      slug: toSlug(gameInfo.name),
       image: placeholder.imageUrl,
       imageHint: placeholder.imageHint,
+      symbols: gameInfo.symbols,
     };
 });
 

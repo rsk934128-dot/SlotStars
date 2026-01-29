@@ -5,6 +5,7 @@ export interface Game {
   slug: string;
   image: string;
   imageHint: string;
+  symbols: string[];
 }
 
 export interface Player {
