@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Coins, Plane, Zap } from 'lucide-react';
+import { Coins, Plane, Zap, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Game } from '@/lib/types';
@@ -17,13 +17,48 @@ export function CrashGame({ game }: { game: Game }) {
   const [gameState, setGameState] = useState<GameState>('WAITING');
   const [multiplier, setMultiplier] = useState(1.0);
   const [crashPoint, setCrashPoint] = useState(1.0);
+  const [isMuted, setIsMuted] = useState(false);
   
   const { toast } = useToast();
   const animationFrameId = useRef<number>();
 
+  const audio = useRef<{
+    start?: HTMLAudioElement;
+    flying?: HTMLAudioElement;
+    cashout?: HTMLAudioElement;
+    crash?: HTMLAudioElement;
+  }>({});
+
+  useEffect(() => {
+    audio.current.start = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/start.mp3');
+    audio.current.flying = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/flying.mp3');
+    audio.current.cashout = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/cashout.mp3');
+    audio.current.crash = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/crash.mp3');
+    if (audio.current.flying) {
+      audio.current.flying.loop = true;
+    }
+  }, []);
+
+  const playSound = useCallback((sound: keyof typeof audio.current) => {
+    if (!isMuted && audio.current[sound]) {
+      audio.current[sound]!.currentTime = 0;
+      audio.current[sound]!.play().catch(e => console.error("Audio play failed", e));
+    }
+  }, [isMuted]);
+
+  const stopSound = useCallback((sound: keyof typeof audio.current) => {
+    if (audio.current[sound]) {
+      audio.current[sound]!.pause();
+      audio.current[sound]!.currentTime = 0;
+    }
+  }, []);
+
+
   const startRound = useCallback(() => {
     setGameState('FLYING');
     setMultiplier(1.0);
+
+    playSound('flying');
 
     // Plane will crash at a random multiplier between 1.01x and 10x
     const randomCrashPoint = Math.random() * 9 + 1.01;
@@ -39,6 +74,8 @@ export function CrashGame({ game }: { game: Game }) {
       if (newMultiplier >= randomCrashPoint) {
         setMultiplier(randomCrashPoint);
         setGameState('CRASHED');
+        stopSound('flying');
+        playSound('crash');
         if (animationFrameId.current) {
           cancelAnimationFrame(animationFrameId.current);
         }
@@ -49,7 +86,7 @@ export function CrashGame({ game }: { game: Game }) {
     };
 
     animationFrameId.current = requestAnimationFrame(animate);
-  }, []);
+  }, [playSound, stopSound]);
   
   const handleBet = () => {
     if (balance < betAmount) {
@@ -57,11 +94,15 @@ export function CrashGame({ game }: { game: Game }) {
       return;
     }
     setBalance(prev => prev - betAmount);
+    playSound('start');
     startRound();
   };
 
   const handleCashOut = () => {
     if (gameState !== 'FLYING') return;
+
+    stopSound('flying');
+    playSound('cashout');
 
     const winAmount = betAmount * multiplier;
     setBalance(prev => prev + winAmount);
@@ -78,18 +119,24 @@ export function CrashGame({ game }: { game: Game }) {
   
   useEffect(() => {
     return () => {
+      stopSound('flying');
       if (animationFrameId.current) {
         cancelAnimationFrame(animationFrameId.current);
       }
     };
-  }, []);
+  }, [stopSound]);
   
   const isPlaying = gameState === 'FLYING' || gameState === 'CASHED_OUT';
   const planeRotation = -45 + Math.min((multiplier - 1) * 2, 15);
   const planeScale = 1 + Math.min((multiplier - 1) / 20, 0.5);
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10">
+    <div className="relative max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10">
+      <div className="absolute top-2 right-2 z-20">
+        <Button variant="ghost" size="icon" onClick={() => setIsMuted(m => !m)}>
+          {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+        </Button>
+      </div>
       <Card 
         className={cn(
           "relative w-full h-80 mb-8 bg-black/50 overflow-hidden border-2 border-border transition-all",

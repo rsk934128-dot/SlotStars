@@ -1,9 +1,9 @@
 
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Coins, Zap } from 'lucide-react';
+import { Coins, Zap, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Game } from '@/lib/types';
@@ -51,7 +51,35 @@ export function SlotMachine({ game }: { game: Game }) {
   const [balance, setBalance] = useState(5000);
   const [betAmount, setBetAmount] = useState(100);
   const [win, setWin] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const { toast } = useToast();
+
+  const audio = useRef<{
+    spin?: HTMLAudioElement;
+    win?: HTMLAudioElement;
+  }>({});
+
+  useEffect(() => {
+    audio.current.spin = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/spin.mp3');
+    audio.current.win = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/win.mp3');
+    if(audio.current.spin) {
+      audio.current.spin.loop = true;
+    }
+  }, []);
+
+  const playSound = useCallback((sound: keyof typeof audio.current) => {
+    if (!isMuted && audio.current[sound]) {
+      audio.current[sound]!.currentTime = 0;
+      audio.current[sound]!.play().catch(e => console.error("Audio play failed", e));
+    }
+  }, [isMuted]);
+
+  const stopSound = useCallback((sound: keyof typeof audio.current) => {
+    if (audio.current[sound]) {
+      audio.current[sound]!.pause();
+      audio.current[sound]!.currentTime = 0;
+    }
+  }, []);
 
   const spin = useCallback(() => {
     if (balance < betAmount) {
@@ -61,8 +89,10 @@ export function SlotMachine({ game }: { game: Game }) {
     setSpinning(true);
     setWin(false);
     setBalance(prev => prev - betAmount);
+    playSound('spin');
 
     setTimeout(() => {
+      stopSound('spin');
       const newReels = reels.map(() => symbols[Math.floor(Math.random() * symbols.length)]);
       setReels(newReels);
 
@@ -70,15 +100,21 @@ export function SlotMachine({ game }: { game: Game }) {
         const winAmount = betAmount * 10;
         setBalance(prev => prev + winAmount);
         setWin(true);
+        playSound('win');
         toast({ title: "JACKPOT!", description: `You won ${winAmount.toLocaleString()} coins!`, className: "bg-primary text-primary-foreground border-accent"});
       }
 
       setSpinning(false);
     }, 2000);
-  }, [balance, betAmount, reels, toast, symbols]);
+  }, [balance, betAmount, reels, toast, symbols, playSound, stopSound]);
 
   return (
-    <div className="max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10" data-win={win}>
+    <div className="relative max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10" data-win={win}>
+      <div className="absolute top-2 right-2 z-20">
+        <Button variant="ghost" size="icon" onClick={() => setIsMuted(m => !m)}>
+          {isMuted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+        </Button>
+      </div>
       <div className="grid grid-cols-3 gap-2 md:gap-4 mb-8">
         {reels.map((symbol, i) => (
           <Reel key={i} finalSymbol={symbol} spinning={spinning} />
