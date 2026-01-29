@@ -3,39 +3,61 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Coins, Plane, Zap, Volume2, VolumeX } from 'lucide-react';
+import { Coins, Plane, Zap, Volume2, VolumeX, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Game } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 
-type GameState = 'WAITING' | 'FLYING' | 'CRASHED' | 'CASHED_OUT';
+// Global game state simulation
+type GameState = 'WAITING' | 'FLYING' | 'CRASHED';
+
+const WAITING_TIME = 5000; // 5 seconds
+const CRASHED_TIME = 3000; // 3 seconds
 
 export function CrashGame({ game }: { game: Game }) {
+  // Player-specific state
   const [balance, setBalance] = useState(5000);
   const [betAmount, setBetAmount] = useState(100);
+  const [playerBet, setPlayerBet] = useState<number | null>(null);
+  const [hasCashedOut, setHasCashedOut] = useState(false);
+  
+  // "Global" game state (simulated on client)
   const [gameState, setGameState] = useState<GameState>('WAITING');
   const [multiplier, setMultiplier] = useState(1.0);
   const [crashPoint, setCrashPoint] = useState(1.0);
+  const [countdown, setCountdown] = useState(WAITING_TIME / 1000);
+
   const [isMuted, setIsMuted] = useState(false);
   
   const { toast } = useToast();
   const animationFrameId = useRef<number>();
+  const gameLoopTimeout = useRef<NodeJS.Timeout>();
+  const countdownInterval = useRef<NodeJS.Timeout>();
 
   const audio = useRef<{
     start?: HTMLAudioElement;
     flying?: HTMLAudioElement;
     cashout?: HTMLAudioElement;
     crash?: HTMLAudioElement;
+    tick?: HTMLAudioElement;
   }>({});
 
   useEffect(() => {
+    // Using URLs that are more likely to be stable
     audio.current.start = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/start.mp3');
     audio.current.flying = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/flying.mp3');
     audio.current.cashout = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/cashout.mp3');
     audio.current.crash = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/crash.mp3');
+    audio.current.tick = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/tick.mp3');
     if (audio.current.flying) {
       audio.current.flying.loop = true;
+    }
+    // Cleanup function to clear all timeouts and intervals
+    return () => {
+        if (gameLoopTimeout.current) clearTimeout(gameLoopTimeout.current);
+        if (countdownInterval.current) clearInterval(countdownInterval.current);
+        if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
     }
   }, []);
 
@@ -53,68 +75,107 @@ export function CrashGame({ game }: { game: Game }) {
     }
   }, []);
 
-
-  const startRound = useCallback(() => {
+  const startFlying = useCallback(() => {
     setGameState('FLYING');
     setMultiplier(1.0);
-
+    setHasCashedOut(false);
+    
+    stopSound('tick');
     playSound('flying');
 
-    // Plane will crash at a random multiplier between 1.01x and 10x
     const randomCrashPoint = Math.random() * 9 + 1.01;
     setCrashPoint(randomCrashPoint);
     
     const startTime = Date.now();
 
     const animate = () => {
-      const elapsedTime = (Date.now() - startTime) / 1000; // in seconds
-      const currentMultiplier = Math.pow(1.05, elapsedTime).toFixed(2);
-      const newMultiplier = parseFloat(currentMultiplier);
+      const elapsedTime = (Date.now() - startTime) / 1000;
+      const newMultiplier = Math.pow(1.05, elapsedTime);
       
       if (newMultiplier >= randomCrashPoint) {
         setMultiplier(randomCrashPoint);
         setGameState('CRASHED');
-        stopSound('flying');
-        playSound('crash');
-        if (animationFrameId.current) {
-          cancelAnimationFrame(animationFrameId.current);
-        }
       } else {
         setMultiplier(newMultiplier);
         animationFrameId.current = requestAnimationFrame(animate);
       }
     };
-
     animationFrameId.current = requestAnimationFrame(animate);
   }, [playSound, stopSound]);
+
+  // Main Game Loop
+  useEffect(() => {
+    if (gameState === 'CRASHED') {
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+      }
+      stopSound('flying');
+      playSound('crash');
+
+      if (playerBet && !hasCashedOut) {
+        toast({
+            title: "You Crashed!",
+            description: `You lost ${playerBet.toLocaleString()} coins.`,
+            variant: "destructive",
+        })
+      }
+
+      setPlayerBet(null); // Reset bet for the next round
+      gameLoopTimeout.current = setTimeout(() => setGameState('WAITING'), CRASHED_TIME);
+
+    } else if (gameState === 'WAITING') {
+      setCountdown(WAITING_TIME / 1000);
+      playSound('tick');
+      countdownInterval.current = setInterval(() => {
+        setCountdown(prev => {
+          if (prev <= 1) {
+            if(countdownInterval.current) clearInterval(countdownInterval.current);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+      
+      gameLoopTimeout.current = setTimeout(startFlying, WAITING_TIME);
+
+    }
+    
+    return () => {
+        if(gameLoopTimeout.current) clearTimeout(gameLoopTimeout.current);
+        if(countdownInterval.current) clearInterval(countdownInterval.current);
+    }
+  }, [gameState, startFlying, playerBet, hasCashedOut, playSound, stopSound, toast]);
   
   const handleBet = () => {
     if (balance < betAmount) {
       toast({ title: "Not enough coins!", description: "Lower your bet or earn more coins.", variant: 'destructive'});
       return;
     }
-    setBalance(prev => prev - betAmount);
-    playSound('start');
-    startRound();
+    if (gameState === 'WAITING' && !playerBet) {
+        setBalance(prev => prev - betAmount);
+        setPlayerBet(betAmount);
+        playSound('start');
+        toast({
+            title: "Bet Placed!",
+            description: `Your bet of ${betAmount.toLocaleString()} is set for the next round.`,
+        });
+    }
   };
 
   const handleCashOut = () => {
-    if (gameState !== 'FLYING') return;
+    if (gameState !== 'FLYING' || !playerBet || hasCashedOut) return;
 
     stopSound('flying');
     playSound('cashout');
 
-    const winAmount = betAmount * multiplier;
+    const winAmount = playerBet * multiplier;
     setBalance(prev => prev + winAmount);
-    setGameState('CASHED_OUT');
+    setHasCashedOut(true);
     toast({
       title: 'Cashed Out!',
       description: `You won ${winAmount.toLocaleString()} coins at ${multiplier.toFixed(2)}x!`,
       className: 'bg-primary text-primary-foreground border-accent',
     });
-    if (animationFrameId.current) {
-      cancelAnimationFrame(animationFrameId.current);
-    }
   };
   
   useEffect(() => {
@@ -125,10 +186,49 @@ export function CrashGame({ game }: { game: Game }) {
       }
     };
   }, [stopSound]);
+
+  const canBet = gameState === 'WAITING' && playerBet === null;
+  const canCashOut = gameState === 'FLYING' && playerBet !== null && !hasCashedOut;
   
-  const isPlaying = gameState === 'FLYING' || gameState === 'CASHED_OUT';
   const planeRotation = -45 + Math.min((multiplier - 1) * 2, 15);
   const planeScale = 1 + Math.min((multiplier - 1) / 20, 0.5);
+
+  const getDisplayMessage = () => {
+      switch(gameState) {
+          case 'WAITING':
+            return (
+                <div className="text-center z-10">
+                     <p className="text-2xl md:text-4xl font-bold flex items-center justify-center gap-2">
+                        <Timer className="animate-spin" /> Next round in {countdown}s...
+                     </p>
+                    {playerBet ? (
+                        <p className="text-muted-foreground mt-2">Your bet of {playerBet.toLocaleString()} is locked in!</p>
+                    ) : (
+                        <p className="text-muted-foreground mt-2">Place your bet for the next round!</p>
+                    )}
+                </div>
+            );
+          case 'CRASHED':
+             return (
+                <div className="text-center z-10">
+                    <p className="text-5xl md:text-7xl font-bold text-destructive animate-pulse">
+                        CRASHED @ {crashPoint.toFixed(2)}x
+                    </p>
+                </div>
+             );
+          case 'FLYING':
+             if (playerBet && hasCashedOut) {
+                 return (
+                    <p className="absolute top-10 left-1/2 -translate-x-1/2 text-2xl font-bold text-primary z-20">
+                        You cashed out!
+                    </p>
+                 )
+             }
+             return null; // The multiplier is shown instead
+          default:
+            return null;
+      }
+  }
 
   return (
     <div className="relative max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10">
@@ -152,25 +252,9 @@ export function CrashGame({ game }: { game: Game }) {
         }}
       >
         <CardContent className="p-4 h-full flex items-center justify-center">
-          {gameState !== 'FLYING' && gameState !== 'CASHED_OUT' && (
-            <div className="text-center z-10">
-              {gameState === 'CRASHED' && (
-                <>
-                  <p className="text-5xl md:text-7xl font-bold text-destructive animate-pulse">
-                    CRASHED @ {crashPoint.toFixed(2)}x
-                  </p>
-                  <p className="text-muted-foreground mt-2">Better luck next time!</p>
-                </>
-              )}
-               {gameState === 'WAITING' && (
-                <>
-                  <p className="text-2xl text-muted-foreground">Place your bet to start</p>
-                </>
-              )}
-            </div>
-          )}
-
-          {(gameState === 'FLYING' || gameState === 'CASHED_OUT') && (
+            {getDisplayMessage()}
+          
+          {gameState === 'FLYING' && (
             <div className="absolute w-full h-full">
               <Plane
                 className="absolute text-white transition-all duration-100 ease-linear"
@@ -184,11 +268,13 @@ export function CrashGame({ game }: { game: Game }) {
                 }}
               />
                <p 
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-bold text-white transition-all"
+                className={cn(
+                    "absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-7xl font-bold text-white transition-all",
+                    { 'text-primary': hasCashedOut }
+                )}
                 style={{
                   transform: `translate(-50%, -50%) scale(${1 + (multiplier - 1) / 40})`,
                   filter: 'drop-shadow(0 0 15px hsl(var(--primary)))',
-                  color: gameState === 'CASHED_OUT' ? 'hsl(var(--primary))' : 'white',
                 }}
                >
                 {multiplier.toFixed(2)}x
@@ -200,12 +286,12 @@ export function CrashGame({ game }: { game: Game }) {
       
       <div className="flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2 sm:gap-4 p-2 bg-muted rounded-full w-full md:w-auto">
-          <Button size="sm" onClick={() => setBetAmount(p => Math.max(50, p - 50))} disabled={isPlaying}>-</Button>
+          <Button size="sm" onClick={() => setBetAmount(p => Math.max(50, p - 50))} disabled={!canBet}>-</Button>
           <div className="text-lg font-bold w-full text-center">Bet: {betAmount}</div>
-          <Button size="sm" onClick={() => setBetAmount(p => Math.min(1000, p + 50))} disabled={isPlaying}>+</Button>
+          <Button size="sm" onClick={() => setBetAmount(p => Math.min(1000, p + 50))} disabled={!canBet}>+</Button>
         </div>
 
-        {gameState === 'FLYING' ? (
+        {canCashOut ? (
           <Button
             size="lg"
             className="w-full md:w-auto text-2xl font-bold py-8 bg-green-500 hover:bg-green-600 shadow-lg shadow-green-500/20 animate-pulse"
@@ -218,10 +304,10 @@ export function CrashGame({ game }: { game: Game }) {
             size="lg"
             className="w-full md:w-auto text-2xl font-bold py-8 bg-accent hover:bg-accent/90 shadow-lg shadow-primary/20"
             onClick={handleBet}
-            disabled={isPlaying}
+            disabled={!canBet}
           >
-            {gameState === 'WAITING' ? 'BET' : 'PLAY AGAIN'}
-            <Zap className="ml-2 h-6 w-6" />
+            {playerBet ? 'WAITING...' : 'BET'}
+            {!playerBet && <Zap className="ml-2 h-6 w-6" />}
           </Button>
         )}
 
