@@ -1,3 +1,76 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "game-1",
+      "description": "A vibrant slot game with sevens",
+      "imageUrl": "https://images.unsplash.com/photo-1604028297236-42130c7dcc3a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzbG90JTIwbWFjaGluZXxlbnwwfHx8fDE3Njk2MTY2NjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "slot machine"
+    },
+    {
+      "id": "game-2",
+      "description": "A slot game with a card ace theme",
+      "imageUrl": "https://images.unsplash.com/photo-1529480384838-c1681c84aca5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwbGF5aW5nJTIwY2FyZHN8ZW58MHx8fHwxNzY5Njc5MzkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "playing cards"
+    },
+    {
+      "id": "game-3",
+      "description": "A slot game with a jungle hunter theme",
+      "imageUrl": "https://images.unsplash.com/photo-1728108608092-693372974290?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxqdW5nbGUlMjBhZHZlbnR1cmV8ZW58MHx8fHwxNzY5NjAxNzgzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "jungle adventure"
+    },
+    {
+      "id": "game-4",
+      "description": "An Egyptian themed slot game with gems",
+      "imageUrl": "https://images.unsplash.com/photo-1550382458-b69e98440a09?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZWd5cHRpYW4lMjB0cmVhc3VyZXxlbnwwfHx8fDE3Njk2NzkzOTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "egyptian treasure"
+    },
+    {
+      "id": "game-5",
+      "description": "A slot game about a golden empire",
+      "imageUrl": "https://images.unsplash.com/photo-1579271223449-882e37c1baf3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxnb2xkZW4lMjBjaXR5fGVufDB8fHx8MTc2OTY3OTM5MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "golden city"
+    },
+    {
+      "id": "game-6",
+      "description": "A lucky themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1678139295468-26e71c1af1b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxsdWNreSUyMGNoYXJtfGVufDB8fHx8MTc2OTY3OTM5MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "lucky charm"
+    },
+    {
+      "id": "game-7",
+      "description": "A jungle king themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1667491841054-81e798287581?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxqdW5nbGUlMjBraW5nfGVufDB8fHx8MTc2OTY3OTM5MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "jungle king"
+    },
+    {
+      "id": "game-8",
+      "description": "A slot game about rushing for money",
+      "imageUrl": "https://images.unsplash.com/photo-1641477424652-1d10b99c5998?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxtb25leSUyMGNvaW5zfGVufDB8fHx8MTc2OTY3OTM5MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "money coins"
+    },
+    {
+      "id": "game-9",
+      "description": "A roman themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1565357177333-0a9625c87f4c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxyb21hbiUyMGVtcGlyZXxlbnwwfHx8fDE3Njk2NzkzOTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "roman empire"
+    },
+    {
+      "id": "game-10",
+      "description": "A slot game with fortune coins",
+      "imageUrl": "https://images.unsplash.com/photo-1646739845056-ac6a7a551e1f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxmb3J0dW5lJTIwY29pbnN8ZW58MHx8fHwxNzY5Njc5MzkwfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "fortune coins"
+    },
+    {
+      "id": "game-11",
+      "description": "A pirate themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1590015552438-4c2ca2887c30?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwaXJhdGUlMjB0cmVhc3VyZXxlbnwwfHx8fDE3Njk2NzkzOTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pirate treasure"
+    },
+    {
+      "id": "game-12",
+      "description": "A magical candy themed slot game",
+      "imageUrl": "https://images.unsplash.com/photo-1693665429986-82e7dab2636b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxzd2VldCUyMGNhbmR5fGVufDB8fHx8MTc2OTY3OTM5MHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "sweet candy"
+    }
+  ]
 }
