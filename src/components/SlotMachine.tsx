@@ -60,8 +60,8 @@ export function SlotMachine({ game }: { game: Game }) {
   }>({});
 
   useEffect(() => {
-    audio.current.spin = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/spin.mp3');
-    audio.current.win = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/win.mp3');
+    audio.current.spin = new Audio('https://storage.googleapis.com/studioprompt-res/casino_slot_machine_spin_button_2_reels_002_89718.mp3');
+    audio.current.win = new Audio('https://storage.googleapis.com/studioprompt-res/casino_slot_machine_jackpot_win_001.mp3');
     if(audio.current.spin) {
       audio.current.spin.loop = true;
     }

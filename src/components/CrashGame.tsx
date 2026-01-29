@@ -45,11 +45,11 @@ export function CrashGame({ game }: { game: Game }) {
 
   useEffect(() => {
     // Using URLs that are more likely to be stable
-    audio.current.start = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/start.mp3');
-    audio.current.flying = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/flying.mp3');
-    audio.current.cashout = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/cashout.mp3');
-    audio.current.crash = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/crash.mp3');
-    audio.current.tick = new Audio('https://firebasestudio-public.storage.googleapis.com/slot-sounds/tick.mp3');
+    audio.current.start = new Audio('https://storage.googleapis.com/studioprompt-res/zapsplat_multimedia_game_sound_digital_bright_warm_plink_001_43294.mp3');
+    audio.current.flying = new Audio('https://storage.googleapis.com/studioprompt-res/aircraft_prop_jet_cessna_fly_by_pass_001.mp3');
+    audio.current.cashout = new Audio('https://storage.googleapis.com/studioprompt-res/zapsplat_multimedia_game_sound_positive_action_tone_001_51079.mp3');
+    audio.current.crash = new Audio('https://storage.googleapis.com/studioprompt-res/zapsplat_explosions_short_tail_report_001_28014.mp3');
+    audio.current.tick = new Audio('https://storage.googleapis.com/studioprompt-res/zapsplat_multimedia_game_sound_soft_tick_tock_001_51090.mp3');
     if (audio.current.flying) {
       audio.current.flying.loop = true;
     }
