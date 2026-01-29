@@ -3,10 +3,11 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { Header } from '@/components/Header';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { Disclaimer } from '@/components/Disclaimer';
 
 export const metadata: Metadata = {
   title: 'SlotStars',
-  description: 'Play-money slot games for fun and entertainment.',
+  description: 'Play-money slot games for fun and entertainment. This game is for entertainment only. No real money gambling.',
 };
 
 export default function RootLayout({
@@ -23,8 +24,11 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
+          <div className="flex min-h-screen flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Disclaimer />
+          </div>
           <Toaster />
         </FirebaseClientProvider>
       </body>

@@ -36,8 +36,10 @@ export default function SlotPage({ params }: { params: { slug: string } }) {
       </p>
       
       {game.slug === 'aviator-crash' ? <CrashGame game={game} /> : <SlotMachine game={game} />}
+
+      <div className="mt-8 text-center text-xs text-muted-foreground">
+        <p>This game is for entertainment only. No real money is involved.</p>
+      </div>
     </div>
   );
 }
-
-    
