@@ -7,6 +7,9 @@ import { Coins, Zap, Volume2, VolumeX } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Game } from '@/lib/types';
+import { useUser, useFirestore, useDoc, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
+import { doc, DocumentData } from 'firebase/firestore';
+import Link from 'next/link';
 
 export function SlotMachine({ game }: { game: Game }) {
   const { symbols } = game;
@@ -48,11 +51,21 @@ export function SlotMachine({ game }: { game: Game }) {
 
   const [reels, setReels] = useState<string[]>(() => [symbols[0], symbols[1], symbols[2]]);
   const [spinning, setSpinning] = useState(false);
-  const [balance, setBalance] = useState(5000);
   const [betAmount, setBetAmount] = useState(100);
   const [win, setWin] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const { toast } = useToast();
+
+  const { user } = useUser();
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'user_accounts', user.uid);
+  }, [firestore, user]);
+
+  const { data: userAccount } = useDoc<DocumentData>(userDocRef);
+  const balance = userAccount?.balance ?? 0;
 
   const audio = useRef<{
     spin?: HTMLAudioElement;
@@ -82,31 +95,51 @@ export function SlotMachine({ game }: { game: Game }) {
   }, []);
 
   const spin = useCallback(() => {
+    if (!user || !userDocRef) {
+      toast({ title: "Please sign in to play!", description: "You need to be logged in to spin.", variant: 'destructive'});
+      return;
+    }
     if (balance < betAmount) {
-      toast({ title: "Not enough coins!", description: "Lower your bet or earn more coins.", variant: 'destructive'});
+      toast({ title: "Not enough coins!", description: "Lower your bet or claim your daily bonus.", variant: 'destructive'});
       return;
     }
     setSpinning(true);
     setWin(false);
-    setBalance(prev => prev - betAmount);
+    
+    let potentialWin = 0;
+    const newReels = reels.map(() => symbols[Math.floor(Math.random() * symbols.length)]);
+    if (newReels.every(symbol => symbol === newReels[0])) {
+      potentialWin = betAmount * 10;
+    }
+    const newBalance = balance - betAmount + potentialWin;
+    updateDocumentNonBlocking(userDocRef, { balance: newBalance });
+
     playSound('spin');
 
     setTimeout(() => {
       stopSound('spin');
-      const newReels = reels.map(() => symbols[Math.floor(Math.random() * symbols.length)]);
       setReels(newReels);
 
-      if (newReels.every(symbol => symbol === newReels[0])) {
-        const winAmount = betAmount * 10;
-        setBalance(prev => prev + winAmount);
+      if (potentialWin > 0) {
         setWin(true);
         playSound('win');
-        toast({ title: "JACKPOT!", description: `You won ${winAmount.toLocaleString()} coins!`, className: "bg-primary text-primary-foreground border-accent"});
+        toast({ title: "JACKPOT!", description: `You won ${potentialWin.toLocaleString()} coins!`, className: "bg-primary text-primary-foreground border-accent"});
       }
 
       setSpinning(false);
     }, 2000);
-  }, [balance, betAmount, reels, toast, symbols, playSound, stopSound]);
+  }, [user, userDocRef, balance, betAmount, reels, toast, symbols, playSound, stopSound]);
+
+  if (!user && typeof window !== 'undefined') {
+    return (
+      <div className="flex flex-col items-center justify-center text-center py-16">
+        <p className="text-xl mb-4">Please sign in to play this game.</p>
+        <Button asChild>
+          <Link href="/login">Sign In</Link>
+        </Button>
+      </div>
+    )
+  }
 
   return (
     <div className="relative max-w-3xl mx-auto p-4 md:p-8 rounded-2xl bg-gradient-to-br from-card to-card/60 border border-border shadow-2xl shadow-primary/10" data-win={win}>

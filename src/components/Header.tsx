@@ -1,20 +1,49 @@
-
 'use client';
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Coins, Gift } from 'lucide-react';
+import { Coins, Gift, LogOut } from 'lucide-react';
 import { DailyBonusDialog } from './DailyBonusDialog';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
+import { doc, DocumentData } from 'firebase/firestore';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { Skeleton } from './ui/skeleton';
 
 export function Header() {
   const [isBonusDialogOpen, setIsBonusDialogOpen] = useState(false);
-  const [walletBalance, setWalletBalance] = useState(5000);
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const firestore = useFirestore();
 
+  const userDocRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'user_accounts', user.uid);
+  }, [firestore, user]);
+
+  const { data: userAccount, isLoading: isUserAccountLoading } = useDoc<DocumentData>(userDocRef);
+  
   const handleBonusClaim = (amount: number) => {
-    setWalletBalance(prev => prev + amount);
+    if (userDocRef && userAccount) {
+      updateDocumentNonBlocking(userDocRef, {
+        balance: userAccount.balance + amount
+      });
+    }
   };
+
+  const handleSignOut = () => {
+    auth.signOut();
+  };
+
+  const walletBalance = userAccount?.balance ?? 0;
 
   return (
     <>
@@ -27,25 +56,61 @@ export function Header() {
             <span className="hidden sm:inline-block text-xl font-bold font-headline">SlotStars</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
-            <Button variant="ghost" size="icon" onClick={() => setIsBonusDialogOpen(true)} aria-label="Open Daily Bonus">
-              <Gift className="h-5 w-5 text-primary" />
-            </Button>
-            <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-2">
-              <Coins className="h-5 w-5 text-coin" />
-              <span className="font-bold text-white text-sm">{walletBalance.toLocaleString()}</span>
-            </div>
-            <Avatar>
-              <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="User" />
-              <AvatarFallback>U</AvatarFallback>
-            </Avatar>
+            { user && 
+              <Button variant="ghost" size="icon" onClick={() => setIsBonusDialogOpen(true)} aria-label="Open Daily Bonus">
+                <Gift className="h-5 w-5 text-primary" />
+              </Button>
+            }
+            { (isUserLoading || isUserAccountLoading) && <Skeleton className="h-8 w-24 rounded-full" />}
+            { !isUserLoading && !isUserAccountLoading && user &&
+              <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-2">
+                <Coins className="h-5 w-5 text-coin" />
+                <span className="font-bold text-white text-sm">{walletBalance.toLocaleString()}</span>
+              </div>
+            }
+            {isUserLoading ? (
+               <Skeleton className="h-10 w-10 rounded-full" />
+            ) : user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                    <Avatar>
+                      <AvatarImage src={user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`} alt={user.displayName || "User"} />
+                      <AvatarFallback>{user.email?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.displayName || user.email}</p>
+                      {user.displayName && <p className="text-xs leading-none text-muted-foreground">
+                        {user.email}
+                      </p>}
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button asChild>
+                <Link href="/login">Sign In</Link>
+              </Button>
+            )}
           </div>
         </div>
       </header>
-      <DailyBonusDialog
-        isOpen={isBonusDialogOpen}
-        onOpenChange={setIsBonusDialogOpen}
-        onClaim={handleBonusClaim}
-      />
+      {user && (
+        <DailyBonusDialog
+          isOpen={isBonusDialogOpen}
+          onOpenChange={setIsBonusDialogOpen}
+          onClaim={handleBonusClaim}
+        />
+      )}
     </>
   );
 }

@@ -22,20 +22,24 @@
         },
         "googleId": {
           "type": "string",
-          "description": "User's Google ID, used for authentication via Google.",
-          "format": "string"
+          "description": "User's Google ID, used for authentication via Google."
+        },
+        "balance": {
+          "type": "number",
+          "description": "The user's current coin balance."
         }
       },
       "required": [
         "id",
-        "creationDateTime"
+        "creationDateTime",
+        "balance"
       ]
     }
   },
   "auth": {
     "providers": [
       "password",
-      "anonymous"
+      "google.com"
     ]
   },
   "firestore": {
@@ -47,16 +51,9 @@
           "schema": {
             "$ref": "#/backend/entities/UserAccount"
           },
-          "description": "Stores user account information. Path-based ownership ensures only the authenticated user can access their account data.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user.  Corresponds to the Firebase Authentication UID."
-            }
-          ]
+          "description": "Stores user account information. Path-based ownership ensures only the authenticated user can access their account data."
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to support user authentication and store user account information. It prioritizes authorization independence and clarity. The core entity is UserAccount, stored in a collection named `user_accounts`. The design uses path-based ownership for private user data, where each user's account is stored under the `/user_accounts/{userId}` path. This approach simplifies security rules, allowing for easy enforcement of access controls based on the authenticated user ID (request.auth.uid). It avoids using `get()` calls in security rules and eliminates hierarchical authorization dependencies, enhancing atomicity for operations like transactions and batches. This structure achieves Authorization Independence by directly linking user data to the user's ID in the path itself. This structure supports the required QAPs (Rules are not Filters) by ensuring each document's access control is based on its path."
+    ]
   }
 }

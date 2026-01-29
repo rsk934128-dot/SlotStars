@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import type { Game } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
+import { useUser, useFirestore, useDoc, updateDocumentNonBlocking, useMemoFirebase } from '@/firebase';
+import { doc, DocumentData } from 'firebase/firestore';
+import Link from 'next/link';
 
 // Global game state simulation
 type GameState = 'WAITING' | 'FLYING' | 'CRASHED';
@@ -17,7 +20,6 @@ const CRASHED_TIME = 3000; // 3 seconds
 
 export function CrashGame({ game }: { game: Game }) {
   // Player-specific state
-  const [balance, setBalance] = useState(5000);
   const [betAmount, setBetAmount] = useState(100);
   const [playerBet, setPlayerBet] = useState<number | null>(null);
   const [hasCashedOut, setHasCashedOut] = useState(false);
@@ -34,6 +36,15 @@ export function CrashGame({ game }: { game: Game }) {
   const animationFrameId = useRef<number>();
   const gameLoopTimeout = useRef<NodeJS.Timeout>();
   const countdownInterval = useRef<NodeJS.Timeout>();
+
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const userDocRef = useMemoFirebase(() => {
+    if (!user) return null;
+    return doc(firestore, 'user_accounts', user.uid);
+  }, [firestore, user]);
+  const { data: userAccount } = useDoc<DocumentData>(userDocRef);
+  const balance = userAccount?.balance ?? 0;
 
   const audio = useRef<{
     start?: HTMLAudioElement;
@@ -147,12 +158,16 @@ export function CrashGame({ game }: { game: Game }) {
   }, [gameState, startFlying, playerBet, hasCashedOut, playSound, stopSound, toast]);
   
   const handleBet = () => {
+    if (!user || !userDocRef) {
+      toast({ title: "Please sign in to play!", variant: 'destructive'});
+      return;
+    }
     if (balance < betAmount) {
-      toast({ title: "Not enough coins!", description: "Lower your bet or earn more coins.", variant: 'destructive'});
+      toast({ title: "Not enough coins!", description: "Lower your bet or claim your daily bonus.", variant: 'destructive'});
       return;
     }
     if (gameState === 'WAITING' && !playerBet) {
-        setBalance(prev => prev - betAmount);
+        updateDocumentNonBlocking(userDocRef, { balance: balance - betAmount });
         setPlayerBet(betAmount);
         playSound('start');
         toast({
@@ -163,13 +178,13 @@ export function CrashGame({ game }: { game: Game }) {
   };
 
   const handleCashOut = () => {
-    if (gameState !== 'FLYING' || !playerBet || hasCashedOut) return;
+    if (gameState !== 'FLYING' || !playerBet || hasCashedOut || !userDocRef) return;
 
     stopSound('flying');
     playSound('cashout');
 
     const winAmount = playerBet * multiplier;
-    setBalance(prev => prev + winAmount);
+    updateDocumentNonBlocking(userDocRef, { balance: balance + winAmount });
     setHasCashedOut(true);
     toast({
       title: 'Cashed Out!',
@@ -186,6 +201,17 @@ export function CrashGame({ game }: { game: Game }) {
       }
     };
   }, [stopSound]);
+
+  if (!user && typeof window !== 'undefined') {
+    return (
+      <div className="flex flex-col items-center justify-center text-center py-16">
+        <p className="text-xl mb-4">Please sign in to play this game.</p>
+        <Button asChild>
+          <Link href="/login">Sign In</Link>
+        </Button>
+      </div>
+    )
+  }
 
   const canBet = gameState === 'WAITING' && playerBet === null;
   const canCashOut = gameState === 'FLYING' && playerBet !== null && !hasCashedOut;

@@ -17,15 +17,18 @@ export function DailyBonusDialog({ isOpen, onOpenChange, onClaim }: DailyBonusDi
   const [isClaimed, setIsClaimed] = useState(false);
 
   useEffect(() => {
-    if (isOpen && bonusAmount === 0) {
+    if (isOpen && !isClaimed) {
       // Generate random bonus between 500 and 2500, only once per dialog open
-      setBonusAmount(Math.floor(Math.random() * 2001) + 500);
+      const randomBonus = Math.floor(Math.random() * 2001) + 500;
+      setBonusAmount(randomBonus);
     }
-  }, [isOpen, bonusAmount]);
+  }, [isOpen, isClaimed]);
 
   const handleClaim = () => {
-    onClaim(bonusAmount);
-    setIsClaimed(true);
+    if (bonusAmount > 0) {
+      onClaim(bonusAmount);
+      setIsClaimed(true);
+    }
   };
   
   useEffect(() => {
@@ -50,10 +53,18 @@ export function DailyBonusDialog({ isOpen, onOpenChange, onClaim }: DailyBonusDi
           </DialogDescription>
         </DialogHeader>
         <div className="py-8 text-center flex flex-col items-center justify-center gap-4">
-          <PartyPopper className="h-16 w-16 text-primary animate-bounce" />
-          <p className="text-lg">You have received</p>
-          <p className="text-5xl font-bold text-primary animate-pulse">{bonusAmount.toLocaleString()}</p>
-          <p className="text-lg">coins!</p>
+          {isClaimed ? (
+            <>
+              <p className="text-lg">Come back tomorrow for another bonus!</p>
+            </>
+          ) : (
+            <>
+              <PartyPopper className="h-16 w-16 text-primary animate-bounce" />
+              <p className="text-lg">You have received</p>
+              <p className="text-5xl font-bold text-primary animate-pulse">{bonusAmount.toLocaleString()}</p>
+              <p className="text-lg">coins!</p>
+            </>
+          )}
         </div>
         <DialogFooter>
           <Button
