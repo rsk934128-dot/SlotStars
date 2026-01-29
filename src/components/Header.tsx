@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Coins, Gift, LogOut } from 'lucide-react';
 import { DailyBonusDialog } from './DailyBonusDialog';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
 import { doc, DocumentData } from 'firebase/firestore';
 import {
@@ -56,46 +56,61 @@ export function Header() {
             <span className="hidden sm:inline-block text-xl font-bold font-headline">SlotStars</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
-            { user && 
-              <Button variant="ghost" size="icon" onClick={() => setIsBonusDialogOpen(true)} aria-label="Open Daily Bonus">
-                <Gift className="h-5 w-5 text-primary" />
-              </Button>
-            }
-            { (isUserLoading || isUserAccountLoading) && <Skeleton className="h-8 w-24 rounded-full" />}
-            { !isUserLoading && !isUserAccountLoading && user &&
-              <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-2">
-                <Coins className="h-5 w-5 text-coin" />
-                <span className="font-bold text-white text-sm">{walletBalance.toLocaleString()}</span>
-              </div>
-            }
             {isUserLoading ? (
-               <Skeleton className="h-10 w-10 rounded-full" />
+              <div className="flex items-center gap-2">
+                <Skeleton className="h-9 w-24 rounded-full" />
+                <Skeleton className="h-9 w-24 rounded-md" />
+                <Skeleton className="h-10 w-10 rounded-full" />
+              </div>
             ) : user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-10 w-10 rounded-full">
-                    <Avatar>
-                      <AvatarImage src={user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`} alt={user.displayName || "User"} />
-                      <AvatarFallback>{user.email?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
-                    </Avatar>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent className="w-56" align="end" forceMount>
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-medium leading-none">{user.displayName || user.email}</p>
-                      {user.displayName && <p className="text-xs leading-none text-muted-foreground">
-                        {user.email}
-                      </p>}
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut}>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Log out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <>
+                <Button variant="ghost" size="icon" onClick={() => setIsBonusDialogOpen(true)} aria-label="Open Daily Bonus">
+                  <Gift className="h-5 w-5 text-primary" />
+                </Button>
+                
+                {isUserAccountLoading ? (
+                  <div className="flex items-center gap-2">
+                      <Skeleton className="h-9 w-24 rounded-full" />
+                      <Skeleton className="h-9 w-24 rounded-md" />
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-2">
+                        <Coins className="h-5 w-5 text-coin" />
+                        <span className="font-bold text-white text-sm">{walletBalance.toLocaleString()}</span>
+                      </div>
+                      <Button asChild size="sm" className="bg-coin/90 hover:bg-coin text-primary-foreground font-bold">
+                        <Link href="/store">Get Coins</Link>
+                      </Button>
+                  </div>
+                )}
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                      <Avatar>
+                        <AvatarImage src={user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`} alt={user.displayName || "User"} />
+                        <AvatarFallback>{user.email?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>
+                      </Avatar>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-56" align="end" forceMount>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-1">
+                        <p className="text-sm font-medium leading-none">{user.displayName || user.email}</p>
+                        {user.displayName && <p className="text-xs leading-none text-muted-foreground">
+                          {user.email}
+                        </p>}
+                      </div>
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleSignOut}>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      <span>Log out</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </>
             ) : (
               <Button asChild>
                 <Link href="/login">Sign In</Link>
