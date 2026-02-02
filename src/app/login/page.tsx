@@ -77,6 +77,7 @@ export default function LoginPage() {
           creationDateTime: serverTimestamp(),
           lastLoginDateTime: serverTimestamp(),
           balance: 5000,
+          isVip: false,
         }, {});
       }
     } catch (err: any) {
@@ -106,7 +107,8 @@ export default function LoginPage() {
           creationDateTime: serverTimestamp(),
           lastLoginDateTime: serverTimestamp(),
           balance: 5000,
-          googleId: user.providerData.find(p=>p.providerId === 'google.com')?.uid
+          googleId: user.providerData.find(p=>p.providerId === 'google.com')?.uid,
+          isVip: false,
         }, {});
       } else {
         updateDocumentNonBlocking(userDocRef, {

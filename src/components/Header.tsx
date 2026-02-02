@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Coins, Gift, LogOut } from 'lucide-react';
+import { Coins, Gift, LogOut, Crown } from 'lucide-react';
 import { DailyBonusDialog } from './DailyBonusDialog';
 import { useState } from 'react';
 import { useUser, useAuth, useFirestore, useDoc, useMemoFirebase, updateDocumentNonBlocking } from '@/firebase';
@@ -88,6 +88,7 @@ export function Header() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="relative h-10 w-10 rounded-full">
+                       {userAccount?.isVip && <Crown className="absolute -top-1 -right-1 h-5 w-5 text-primary animate-pulse" />}
                       <Avatar>
                         <AvatarImage src={user.photoURL || `https://i.pravatar.cc/150?u=${user.uid}`} alt={user.displayName || "User"} />
                         <AvatarFallback>{user.email?.charAt(0).toUpperCase() || 'U'}</AvatarFallback>

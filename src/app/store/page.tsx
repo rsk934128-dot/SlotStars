@@ -49,23 +49,31 @@ export default function StorePage() {
       return;
     }
     
-    // In a real app, this would trigger the Google Play Billing flow.
-    // For now, we'll simulate a successful purchase and add the coins directly.
+    // --- REAL INTEGRATION POINT ---
+    // In a real application, this is where you would initiate the 
+    // Google Play Billing flow for an in-app purchase.
+    // 1. Call your server to create a purchase token.
+    // 2. Use the Google Play Billing library with the token to show the purchase dialog.
+    // 3. On successful purchase, verify the receipt on your server.
+    // 4. If verification is successful, update the user's balance in Firestore.
+    console.log(`Initiating purchase for product ID: ${pack.id}`);
     
+    // For demonstration purposes, we'll simulate a successful purchase.
+    // This part should be moved to your server-side logic after successful payment verification.
     const currentBalance = userAccount.balance || 0;
     updateDocumentNonBlocking(userDocRef, {
       balance: currentBalance + pack.coins,
     });
     
     toast({
-      title: 'Purchase Successful!',
-      description: `You have received ${pack.coins.toLocaleString()} coins.`,
+      title: 'Purchase Simulation Successful!',
+      description: `You received ${pack.coins.toLocaleString()} coins. This is a demo; no real money was charged.`,
       className: 'bg-primary text-primary-foreground border-accent',
     });
   };
   
   const handleVipPurchase = () => {
-    if (!user) {
+    if (!user || !userDocRef) {
       toast({
         variant: 'destructive',
         title: 'Please sign in',
@@ -74,13 +82,22 @@ export default function StorePage() {
       return;
     }
 
-    // In a real app, this would trigger the Google Play Subscription flow.
-    // For now, we'll just simulate a successful purchase.
-    // We could add a 'isVip: true' field to the user's document in Firestore.
+    // --- REAL INTEGRATION POINT ---
+    // In a real application, this is where you would initiate the
+    // Google Play Billing flow for a subscription.
+    // 1. Call your server to get subscription offer details.
+    // 2. Use the Google Play Billing library to start the subscription flow.
+    // 3. On successful subscription, verify the receipt on your server.
+    // 4. If verification is successful, update the user's account in Firestore (e.g., set `isVip: true`).
+    console.log(`Initiating subscription for product ID: ${vipPass.id}`);
+
+    // For demonstration purposes, we simulate a successful purchase by updating the user document.
+    // In a real app, this logic would be server-side, after payment verification.
+    updateDocumentNonBlocking(userDocRef, { isVip: true });
     
     toast({
-      title: 'Welcome to the Club!',
-      description: 'Your VIP Pass is now active!',
+      title: 'VIP Subscription Simulation Successful!',
+      description: 'Your VIP Pass is now active. This is a demo; no real money was charged.',
       className: 'bg-primary text-primary-foreground border-accent',
     });
   };

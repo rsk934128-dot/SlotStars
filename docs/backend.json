@@ -27,6 +27,10 @@
         "balance": {
           "type": "number",
           "description": "The user's current coin balance."
+        },
+        "isVip": {
+          "type": "boolean",
+          "description": "Indicates if the user has an active VIP subscription."
         }
       },
       "required": [
