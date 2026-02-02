@@ -37,6 +37,7 @@ export default function StorePage() {
   }, [firestore, user]);
 
   const { data: userAccount } = useDoc<DocumentData>(userDocRef);
+  const isVip = userAccount?.isVip;
 
   const handlePurchase = (pack: { id: string; coins: number; price: number }) => {
     if (!user || !userDocRef || userAccount === undefined || userAccount === null) {
@@ -77,6 +78,14 @@ export default function StorePage() {
         variant: 'destructive',
         title: 'Please sign in',
         description: 'You need to be logged in to purchase a VIP Pass.',
+      });
+      return;
+    }
+
+    if (isVip) {
+      toast({
+        title: 'Already a VIP!',
+        description: 'You already have an active VIP subscription.',
       });
       return;
     }
@@ -140,7 +149,7 @@ export default function StorePage() {
               <CardDescription>Unlock Premium Benefits</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <ul className="space-y-2 text-center text-foreground/90">
+              <ul className="space-y-2 text-foreground/90">
                 {vipPass.features.map((feature, index) => (
                   <li key={index} className="flex items-center gap-3">
                     <Check className="h-5 w-5 text-primary" />
@@ -150,8 +159,8 @@ export default function StorePage() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full text-lg" variant={'default'} onClick={handleVipPurchase}>
-                Subscribe for ${vipPass.price}/month
+              <Button className="w-full text-lg" variant={'default'} onClick={handleVipPurchase} disabled={isVip}>
+                {isVip ? 'You are a VIP!' : `Subscribe for $${vipPass.price}/month`}
               </Button>
             </CardFooter>
           </Card>
