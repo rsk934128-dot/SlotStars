@@ -21,6 +21,9 @@ const gameThemes = {
   ocean: ['🐙', '🐠', '🦀', '🐬', '⚓'],
   aztec: ['🗿', '☀️', '🌽', '🐆', '💎'],
   neon: ['🎰', '🌃', '🍸', '💲', '♦️'],
+  poker: ['♠️', '♥️', '♦️', '♣️', '🃏'],
+  blackjack: ['A', 'K', 'Q', 'J', '10'],
+  roulette: ['⚫', '🔴', '0', '7', '🍀'],
 };
 
 const gameNamesAndSymbols = [
@@ -45,6 +48,9 @@ const gameNamesAndSymbols = [
   { name: "Aztec Riches", symbols: gameThemes.aztec },
   { name: "Neon City Nights", symbols: gameThemes.neon },
   { name: "Aviator Crash", symbols: ['✈️', '📈', '💥', '💰', '💸'] },
+  { name: "Texas Hold'em Poker", symbols: gameThemes.poker },
+  { name: "Classic Blackjack", symbols: gameThemes.blackjack },
+  { name: "European Roulette", symbols: gameThemes.roulette },
 ];
 
 

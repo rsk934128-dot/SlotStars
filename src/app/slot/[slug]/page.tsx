@@ -1,7 +1,9 @@
 
+
 import { games } from '@/lib/data';
 import { SlotMachine } from '@/components/SlotMachine';
 import { CrashGame } from '@/components/CrashGame';
+import { PlaceholderGame } from '@/components/PlaceholderGame';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -21,6 +23,19 @@ export default function SlotPage({ params }: { params: { slug: string } }) {
     notFound();
   }
 
+  const renderGame = () => {
+    switch (game.slug) {
+      case 'aviator-crash':
+        return <CrashGame game={game} />;
+      case 'texas-holdem-poker':
+      case 'classic-blackjack':
+      case 'european-roulette':
+        return <PlaceholderGame game={game} />;
+      default:
+        return <SlotMachine game={game} />;
+    }
+  };
+
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="mb-8">
@@ -35,7 +50,7 @@ export default function SlotPage({ params }: { params: { slug: string } }) {
         {game.slug === 'aviator-crash' ? 'Cash out before the crash!' : 'Good luck, have fun!'}
       </p>
       
-      {game.slug === 'aviator-crash' ? <CrashGame game={game} /> : <SlotMachine game={game} />}
+      {renderGame()}
 
       <div className="mt-8 text-center text-xs text-muted-foreground">
         <p>This game is for entertainment only. No real money is involved.</p>
