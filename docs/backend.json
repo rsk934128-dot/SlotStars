@@ -43,17 +43,11 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/user_accounts/{userId}",
-        "definition": {
-          "entityName": "UserAccount",
-          "schema": {
-            "$ref": "#/backend/entities/UserAccount"
-          },
-          "description": "Stores user account information. Path-based ownership ensures only the authenticated user can access their account data."
-        }
-      }
-    ]
+    "/user_accounts/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccount"
+      },
+      "description": "Stores user account information. Path-based ownership ensures only the authenticated user can access their account data."
+    }
   }
 }

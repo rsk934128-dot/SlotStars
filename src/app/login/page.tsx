@@ -80,7 +80,11 @@ export default function LoginPage() {
         }, {});
       }
     } catch (err: any) {
-      setError(err.message);
+      if (err.code === 'auth/operation-not-allowed') {
+        setError('This sign-in method is not enabled. Please enable Email/Password sign-in in your Firebase console.');
+      } else {
+        setError(err.message);
+      }
     } finally {
       setIsPending(false);
     }
@@ -110,7 +114,11 @@ export default function LoginPage() {
         });
       }
     } catch (err: any) {
-      setError(err.message);
+      if (err.code === 'auth/operation-not-allowed') {
+        setError('This sign-in method is not enabled. Please enable Google sign-in in your Firebase console.');
+      } else {
+        setError(err.message);
+      }
     } finally {
       setIsPending(false);
     }
