@@ -12,7 +12,6 @@ import { Separator } from '@/components/ui/separator';
 const coinPacks = [
   { id: 'coins_10000', coins: 10000, price: 0.99, popular: false, icon: <Coins className="h-8 w-8 text-coin" /> },
   { id: 'coins_50000', coins: 50000, price: 4.99, popular: true, icon: <Gem className="h-8 w-8 text-primary" /> },
-  { id: 'coins_150000', coins: 150000, price: 9.99, popular: false, icon: <Coins className="h-8 w-8 text-coin" /> },
 ];
 
 const vipPass = {
@@ -164,7 +163,7 @@ export default function StorePage() {
       {/* Coin Store Section */}
       <section>
         <h2 className="text-3xl font-bold font-headline text-center mb-8">Coin Packs</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-2xl mx-auto">
           {coinPacks.map((pack) => (
             <Card key={pack.id} className={pack.popular ? 'border-primary shadow-lg shadow-primary/20' : 'bg-card/70'}>
               <CardHeader className="items-center text-center">
